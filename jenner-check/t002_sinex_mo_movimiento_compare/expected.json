@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-12T16:32:54.209639Z",
+  "_captured_run_id": "r_6ee3d07602ed4478a2ee56afe27e5f6b",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.MO_MOVIMIENTO_M has 12 observations and 9 variables.",
+    "NOTE: The data set WORK.MO_MOVIMIENTO_M has 12 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
