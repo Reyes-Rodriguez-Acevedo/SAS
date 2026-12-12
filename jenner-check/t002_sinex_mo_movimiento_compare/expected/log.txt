@@ -1,0 +1,385 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the external DIV library: small mocks of the two tables the script reads */
+5          libname div ".";
+NOTE: Library DIV assigned path=..
+6          data div.Sinex_muestra;
+7            length id $50 nb_archivo $12 co_moneda $3 co_referencia $10 nb_razon_social $40
+8                   nu_ci_rif_mld $14 co_clave_alfab $1 co_instrumento $1 co_entidad $2 co_ciudad $2;
+9            do n = 1 to 12;
+10             id = cats('ID', put(n, z3.));
+11             nb_archivo = 'ARCH0001.TXT';
+12             co_archivo = 1; st_archivo = '5'; st_proc_archivo = '1';
+13             fe_hora_conexion = dhms('01JAN2016'd, 9, 0, 0);
+14             co_institucion = 101; co_referencia = cats('REF', put(n, z4.));
+15             co_concepto = 12; nb_razon_social = cats('EMPRESA ', n);
+16             co_clave_alfab = 'J'; nu_ci_rif_mld = cats('J0000', put(n, z4.));
+17             in_tipo_operacion = 1; co_instrumento = 'D'; co_moneda = 'USD';
+18             mo_movimiento = 1000 + n * 10.5;
+19             ts_cambio_bs_div = 6.3; ts_cambio_div = 1;
+20             fe_movimiento = dhms('01JAN2016'd, 0, 0, 0); fe_valor = dhms('02JAN2016'd, 0, 0, 0);
+21             co_activ_econ = 5; co_entidad = '01'; co_ciudad = '02';
+22             output;
+23           end;
+24           drop n;
+25         run;
+
+NOTE: The data set DIV.SINEX_MUESTRA has 12 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+26
+27         data div.movimientos_certificacion_full;
+28           set div.Sinex_muestra;
+29           nu_oper_movim = _n_;
+30           if _n_ = 3 then mo_movimiento = mo_movimiento + 5;
+31           if _n_ = 6 then mo_movimiento = mo_movimiento - 0.5;
+32           if _n_ = 9 then mo_movimiento = mo_movimiento - 20;
+33         run;
+
+NOTE: There were 12 observations read from the data set DIV.SINEX_MUESTRA.
+NOTE: The data set DIV.MOVIMIENTOS_CERTIFICACION_FULL has 12 observations and 24 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+34
+35         Data Sinex_muestra;
+36         	set div.Sinex_muestra (keep= id mo_movimiento
+37         	co_clave_alfab nu_ci_rif_mld nb_razon_social fe_movimiento fe_valor
+38         	ts_cambio_div ts_cambio_bs_div co_concepto co_moneda co_institucion
+39         	co_referencia in_tipo_operacion co_instrumento co_activ_econ co_entidad co_ciudad
+40         	fe_hora_conexion nb_archivo co_archivo st_archivo st_proc_archivo);
+41         run;
+
+NOTE: There were 12 observations read from the data set DIV.SINEX_MUESTRA.
+NOTE: The data set WORK.SINEX_MUESTRA has 12 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+42
+43         Data Sinex_prod1;
+44         set Sinex_muestra;
+45
+46         mo_movimiento_prod1=mo_movimiento;
+47         	format mo_movimiento_prod1 commax14.2;
+48         	drop mo_movimiento;
+49         co_clave_alfab_prod1=co_clave_alfab;
+50         	format co_clave_alfab_prod1 char3.;
+51         	drop co_clave_alfab;
+52         nu_ci_rif_mld_prod1=nu_ci_rif_mld;
+53         	format nu_ci_rif_mld_prod1 varying60.;
+54         	drop nu_ci_rif_mld;
+55         nb_razon_social_prod1=nb_razon_social;
+56         	format nb_razon_social_prod1 varying180.;
+57         	drop nb_razon_social;
+58         fe_movimiento_prod1=fe_movimiento;
+59         	format fe_movimiento_prod1 datetime19.;
+60         	drop fe_movimiento;
+61         fe_valor_prod1=fe_valor;
+62         	format fe_valor_prod1 datetime19.;
+63         	drop fe_valor;
+64         ts_cambio_div_prod1=ts_cambio_div;
+65         	format ts_cambio_div_prod1 commax9.8;
+66         	drop ts_cambio_div;
+67         ts_cambio_bs_div_prod1=ts_cambio_bs_div;
+68         	format ts_cambio_bs_div_prod1 commax9.8;
+69         	drop ts_cambio_bs_div;
+70         co_concepto_prod1=co_concepto;
+71         	format co_concepto_prod1 commax3.;
+72         	drop co_concepto;
+73         co_moneda_prod1=co_moneda;
+74         	format co_moneda_prod1 char9.;
+75         	drop co_moneda;
+76         co_institucion_prod1=co_institucion;
+77         	format co_institucion_prod1 commax8.;
+78         	drop co_institucion;
+79
+80         co_referencia_prod1=co_referencia;
+81         	format co_referencia_prod1 varying45.;
+82         	drop co_referencia;
+83         in_tipo_operacion_prod1=in_tipo_operacion;
+84         	format in_tipo_operacion_prod1 commax3.;
+85         	drop in_tipo_operacion;
+86         co_instrumento_prod1=co_instrumento;
+87         	format co_instrumento_prod1 varying6.;
+88         	drop co_instrumento;
+89         co_activ_econ_prod1=co_activ_econ;
+90         	format co_activ_econ_prod1 commax2.;
+91         	drop co_activ_econ;
+92         co_entidad_prod1=co_entidad;
+93         	format co_entidad_prod1 varying9.;
+94         	drop co_entidad;
+95         co_ciudad_prod1=co_ciudad;
+96         	format co_ciudad_prod1 varying12.;
+97         	drop co_ciudad;
+98
+99         fe_hora_conexion_prod1=fe_hora_conexion;
+100        	format fe_hora_conexion_prod1 datetime19.;
+101        	drop fe_hora_conexion;
+102        nb_archivo_prod1=nb_archivo;
+103        	format nb_archivo_prod1 varying36.;
+104        	drop nb_archivo;
+105        co_archivo_prod1=co_archivo;
+106        	format co_archivo_prod1 commax12.;
+107        	drop co_archivo;
+108        st_archivo_prod1=st_archivo;
+109        	format st_archivo_prod1 varying3.;
+110        	drop st_archivo;
+111        st_proc_archivo_prod1=st_proc_archivo;
+112        	format st_proc_archivo_prod1 varying3.;
+113        	drop st_proc_archivo;
+114
+115        run;
+
+NOTE: There were 12 observations read from the data set WORK.SINEX_MUESTRA.
+NOTE: The data set WORK.SINEX_PROD1 has 12 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+116
+117        proc sort data=Sinex_prod1;
+118           by id;
+119        run;
+NOTE: There were 12 observations read from the data set WORK.SINEX_PROD1.
+NOTE: The data set WORK.SINEX_PROD1 has 12 observations and 23 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+120
+121
+122        ********************************************;
+123        *******   CONEXI�N A CERTIFICACI�N   *******;
+124        ********************************************;
+125
+126        Data movimientos_certificacion_full;
+127        	set div.movimientos_certificacion_full (keep= id mo_movimiento nu_oper_movim
+128        	co_clave_alfab nu_ci_rif_mld nb_razon_social fe_movimiento fe_valor
+129        	ts_cambio_div ts_cambio_bs_div co_concepto co_moneda co_institucion
+130        	co_referencia in_tipo_operacion co_instrumento co_activ_econ co_entidad co_ciudad
+131        	fe_hora_conexion nb_archivo co_archivo st_archivo st_proc_archivo);
+132        	id_1=Compress(id);
+133        	format id_1 char50.;
+134        	drop id;
+135        run;
+
+NOTE: There were 12 observations read from the data set DIV.MOVIMIENTOS_CERTIFICACION_FULL.
+NOTE: The data set WORK.MOVIMIENTOS_CERTIFICACION_FULL has 12 observations and 24 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+136        *se cambio el formato de id de char38. que tenia por defecto;
+137
+138        Data movimientos_certificacion_full;
+139        set movimientos_certificacion_full;
+140
+141        mo_movimiento_test1=mo_movimiento;
+142        	format mo_movimiento_test1 commax14.2;
+143        	drop mo_movimiento;
+144        co_clave_alfab_test1=co_clave_alfab;
+145        	format co_clave_alfab_test1 char3.;
+146        	drop co_clave_alfab;
+147        nu_ci_rif_mld_test1=nu_ci_rif_mld;
+148        	format nu_ci_rif_mld_test1 varying60.;
+149        	drop nu_ci_rif_mld;
+150        nb_razon_social_test1=nb_razon_social;
+151        	format nb_razon_social_test1 varying180.;
+152        	drop nb_razon_social;
+153        fe_movimiento_test1=fe_movimiento;
+154        	format fe_movimiento_test1 datetime19.;
+155        	drop fe_movimiento;
+156        fe_valor_test1=fe_valor;
+157        	format fe_valor_test1 datetime19.;
+158        	drop fe_valor;
+159        ts_cambio_div_test1=ts_cambio_div;
+160        	format ts_cambio_div_test1 commax9.8;
+161        	drop ts_cambio_div;
+162        ts_cambio_bs_div_test1=ts_cambio_bs_div;
+163        	format ts_cambio_bs_div_test1 commax9.8;
+164        	drop ts_cambio_bs_div;
+165        co_concepto_test1=co_concepto;
+166        	format co_concepto_test1 commax3.;
+167        	drop co_concepto;
+168        co_moneda_test1=co_moneda;
+169        	format co_moneda_test1 char9.;
+170        	drop co_moneda;
+171        co_institucion_test1=co_institucion;
+172        	format co_institucion_test1 commax8.;
+173        	drop co_institucion;
+174
+175        co_referencia_test1=co_referencia;
+176        	format co_referencia_test1 varying45.;
+177        	drop co_referencia;
+178        in_tipo_operacion_test1=in_tipo_operacion;
+179        	format in_tipo_operacion_test1 commax3.;
+180        	drop in_tipo_operacion;
+181        co_instrumento_test1=co_instrumento;
+182        	format co_instrumento_test1 varying6.;
+183        	drop co_instrumento;
+184        co_activ_econ_test1=co_activ_econ;
+185        	format co_activ_econ_test1 commax2.;
+186        	drop co_activ_econ;
+187        co_entidad_test1=co_entidad;
+188        	format co_entidad_test1 varying9.;
+189        	drop co_entidad;
+190        co_ciudad_test1=co_ciudad;
+191        	format co_ciudad_test1 varying12.;
+192        	drop co_ciudad;
+193
+194        fe_hora_conexion_test1=fe_hora_conexion;
+195        	format fe_hora_conexion_test1 datetime19.;
+196        	drop fe_hora_conexion;
+197        nb_archivo_test1=nb_archivo;
+198        	format nb_archivo_test1 varying36.;
+199        	drop nb_archivo;
+200        co_archivo_test1=co_archivo;
+201        	format co_archivo_test1 commax12.;
+202        	drop co_archivo;
+203        st_archivo_test1=st_archivo;
+204        	format st_archivo_test1 varying3.;
+205        	drop st_archivo;
+206        st_proc_archivo_test1=st_proc_archivo;
+207        	format st_proc_archivo_test1 varying3.;
+208        	drop st_proc_archivo;
+209
+210        nu_oper_movim_test1=nu_oper_movim;
+211        	format nu_oper_movim_test1 commax12.;
+212        	drop nu_oper_movim;
+213
+214        id=Compress(id_1);
+215        	drop id_1;
+216        	format id char50.;
+217
+218        run;
+
+NOTE: There were 12 observations read from the data set WORK.MOVIMIENTOS_CERTIFICACION_FULL.
+NOTE: The data set WORK.MOVIMIENTOS_CERTIFICACION_FULL has 12 observations and 24 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+219
+220        proc sort data=movimientos_certificacion_full;
+221           by id;
+222        run;
+NOTE: There were 12 observations read from the data set WORK.MOVIMIENTOS_CERTIFICACION_FULL.
+NOTE: The data set WORK.MOVIMIENTOS_CERTIFICACION_FULL has 12 observations and 24 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+223
+224
+225        ********   principales variables   *********;
+226
+227        ********************************************;
+228        *************   mo_movimiento   ************;
+229        ********************************************;
+230
+231        data mo_movimiento_prod1;
+232        set Sinex_prod1 (keep= id mo_movimiento_prod1);
+233        run;
+
+NOTE: There were 12 observations read from the data set WORK.SINEX_PROD1.
+NOTE: The data set WORK.MO_MOVIMIENTO_PROD1 has 12 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+234
+235        proc sort data=mo_movimiento_prod1;
+236           by id;
+237        run;
+NOTE: There were 12 observations read from the data set WORK.MO_MOVIMIENTO_PROD1.
+NOTE: The data set WORK.MO_MOVIMIENTO_PROD1 has 12 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+238
+239        data mo_movimiento_test1;
+240        set movimientos_certificacion_full (keep= id mo_movimiento_test1
+241        	fe_hora_conexion_test1 nb_archivo_test1 nu_oper_movim_test1 co_archivo_test1 st_archivo_test1 st_proc_archivo_test1);
+242        run;
+
+NOTE: There were 12 observations read from the data set WORK.MOVIMIENTOS_CERTIFICACION_FULL.
+NOTE: The data set WORK.MO_MOVIMIENTO_TEST1 has 12 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+243
+244        proc sort data=mo_movimiento_test1;
+245           by id;
+246        run;
+NOTE: There were 12 observations read from the data set WORK.MO_MOVIMIENTO_TEST1.
+NOTE: The data set WORK.MO_MOVIMIENTO_TEST1 has 12 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+247
+248        data mo_movimiento_m;
+249        	merge mo_movimiento_prod1(in=a) mo_movimiento_test1(in=b);
+250        	by id;
+251        	if a=1;
+252        run;
+
+NOTE: There were 12 observations read from the data set WORK.MO_MOVIMIENTO_PROD1.
+NOTE: There were 12 observations read from the data set WORK.MO_MOVIMIENTO_TEST1.
+NOTE: The data set WORK.MO_MOVIMIENTO_M has 12 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+253
+254        data mo_movimiento_m;
+255        set mo_movimiento_m;
+256        	mo_movimiento_dif=mo_movimiento_prod1-mo_movimiento_test1;
+257        	format mo_movimiento_dif commax14.2;
+258        run;
+
+NOTE: There were 12 observations read from the data set WORK.MO_MOVIMIENTO_M.
+NOTE: The data set WORK.MO_MOVIMIENTO_M has 12 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+259
+260        data mo_movimiento_gt_1 mo_movimiento_lt_1 mo_movimiento_eq_1;
+261        set mo_movimiento_m;
+262        	if mo_movimiento_dif>1 then output mo_movimiento_gt_1;
+263        	if mo_movimiento_dif<-1 then output mo_movimiento_lt_1;
+264        	if mo_movimiento_dif=>-1 and mo_movimiento_dif<=1 and mo_movimiento_dif^=0 then output mo_movimiento_eq_1;
+265        run;
+
+NOTE: There were 12 observations read from the data set WORK.MO_MOVIMIENTO_M.
+NOTE: The data set WORK.MO_MOVIMIENTO_GT_1 has 1 observations and 10 variables.
+NOTE: The data set WORK.MO_MOVIMIENTO_LT_1 has 1 observations and 10 variables.
+NOTE: The data set WORK.MO_MOVIMIENTO_EQ_1 has 1 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

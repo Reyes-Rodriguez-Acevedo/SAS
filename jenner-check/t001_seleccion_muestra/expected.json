@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-12T16:32:54.201015Z",
+  "_captured_run_id": "r_7eb852f8ab184943b32d8e4f698590ae",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.ARCHIVO_TEST5 has 18 observations and 1 variables.",
+    "NOTE: The data set WORK.ARCHIVO_TEST5 has 18 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

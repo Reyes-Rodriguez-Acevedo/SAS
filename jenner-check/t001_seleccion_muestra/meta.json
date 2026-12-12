@@ -1,0 +1,1 @@
+{"bundle":"t001_seleccion_muestra","source_file":"Seleccion muestra.sas","source_blob_sha":"346bafd1a1bd64b332dd0ed49be292ca51799d2d","source_commit":"41bda339dbf835b8863e6887facd13d0c9a5f9ef","notes":"Sample-selection script run unmodified; autoexec mocks div.archivo_test1 (20 rows) and points the DIV libname at the working directory."}
